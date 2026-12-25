@@ -5,6 +5,10 @@ to a Linux framebuffer, `/dev/fb0`, instead of a terminal. The game itself lives
 which this repository includes as the `core` submodule. This repository adds the part that
 writes pixels and a small QEMU virtual machine to play it in.
 
+![The bird on its way to the first pipes, in the middle of a wide dark screen](docs/fb0.png)
+
+The game on `/dev/fb0` inside QEMU, three times its size.
+
 ## Run it
 
 On Windows, inside WSL (Ubuntu or Debian):
@@ -34,6 +38,11 @@ scale k that fits the 144 by 256 picture, and centres it. Each frame it compares
 the frame before and writes only the rows that changed: each pixel k wide, each row k times,
 with `lseek` and `write`. While it runs, the console is in graphics mode, so its text and cursor
 stay off the picture.
+
+![The same moment of the game twice, side by side](docs/same-tick.png)
+
+Tick 272 of the same game in both versions. The left one is what the terminal version sent,
+played back into a terminal, and the right one is the VM's screen. All 36,864 pixels match.
 
 **The VM.** QEMU's `virt` machine with a virtio display and a virtio keyboard. Debian's arm64
 kernel builds both drivers as modules, so `vm/initramfs.sh` takes the kernel, the six modules
