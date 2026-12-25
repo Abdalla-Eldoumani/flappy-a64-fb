@@ -49,6 +49,8 @@ FB_KD_TEXT = 0
 FB_KD_GRAPHICS = 1
 FB_O_RDWR = 2
 FB_SEEK_SET = 0
+// the game never seeks, so the call's number is here instead of with core's
+FB_SYS_LSEEK = 62
 FB_STDIN = 0
 FB_STDERR = 2
 FB_EXIT_NO_FB = 2
@@ -146,7 +148,7 @@ fb_seek_write:
         ldr     x9, =fb_fd
         ldr     x0, [x9]
         mov     x2, FB_SEEK_SET
-        mov     x8, SYS_LSEEK
+        mov     x8, FB_SYS_LSEEK
         svc     0
         ldr     x9, =fb_fd
         ldr     w0, [x9]
