@@ -10,4 +10,4 @@ exec qemu-system-aarch64 -M virt -cpu max -m 256 \
   -kernel "$dir/vmlinuz" -initrd "$dir/initramfs.cpio.gz" \
   -append "console=ttyAMA0 quiet -- $*" \
   -device virtio-gpu-pci -device virtio-keyboard-pci \
-  -serial stdio -monitor tcp:127.0.0.1:5555,server,nowait
+  -serial stdio
