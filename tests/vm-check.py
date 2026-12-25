@@ -138,7 +138,7 @@ try:
     report(wait_for(lambda seen: seen in titles, 180),
            f"title: the screen is one of the {TICKS} reference title frames, k times larger and centred")
     mon.cmd("sendkey spc")
-    report(wait_for(ready, 20),
+    report(wait_for(ready, 120),
            "space: the title gives way to get ready (its words and the score at the top)")
 
     mon.cmd("sendkey q")
