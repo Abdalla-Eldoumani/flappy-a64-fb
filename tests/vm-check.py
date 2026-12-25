@@ -16,7 +16,6 @@ LOG_W, LOG_H = 144, 256
 SEED = "3"
 # the title loops with the bird's bob, its wing and the ground, all well inside 200 ticks
 TICKS = 200
-PORT = 5555
 WORD, WHITE = bytes([252, 168, 48]), bytes([255, 255, 255])
 
 vmdir, ref = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
@@ -74,13 +73,16 @@ def picture(path):
 
 
 class Monitor:
-    def __init__(self):
+    def __init__(self, path):
         deadline = time.monotonic() + 60
         while True:
+            self.s = socket.socket(socket.AF_UNIX)
+            self.s.settimeout(10)
             try:
-                self.s = socket.create_connection(("127.0.0.1", PORT), timeout=10)
+                self.s.connect(path)
                 break
             except OSError:
+                self.s.close()
                 if time.monotonic() > deadline:
                     raise
                 time.sleep(0.5)
@@ -102,15 +104,19 @@ class Monitor:
 
 serial = os.path.join(vmdir, "serial.log")
 shot = os.path.join(vmdir, "shot.ppm")
+# a socket path may be 107 bytes long at most, so it goes in a short folder of its own, which only
+# this user can enter
+sockdir = tempfile.mkdtemp(prefix="vmmon-")
+monitor = os.path.join(sockdir, "monitor.sock")
 qemu = subprocess.Popen(
     ["qemu-system-aarch64", "-M", "virt", "-cpu", "max", "-m", "256",
      "-kernel", os.path.join(vmdir, "vmlinuz"), "-initrd", os.path.join(vmdir, "initramfs.cpio.gz"),
      "-append", f"console=ttyAMA0 quiet -- --seed {SEED}",
      "-device", "virtio-gpu-pci", "-device", "virtio-keyboard-pci", "-display", "none",
-     "-serial", f"file:{serial}", "-monitor", f"tcp:127.0.0.1:{PORT},server,nowait"],
+     "-serial", f"file:{serial}", "-monitor", f"unix:{monitor},server,nowait"],
     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
-    mon = Monitor()
+    mon = Monitor(monitor)
 
     # wait_for(test, seconds): screenshots once a second until one passes the test; a shot taken
     # while a frame is being written mixes two frames and is not a clean picture, so it never does
@@ -146,4 +152,5 @@ finally:
     if qemu.poll() is None:
         qemu.kill()
         qemu.wait()
+    shutil.rmtree(sockdir)
 sys.exit(bad)
