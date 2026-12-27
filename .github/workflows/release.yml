@@ -1,0 +1,37 @@
+name: release
+
+# A pushed version tag gets the game and its one-file source attached to its release. Started by
+# hand from a branch, this does everything except attach them.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y make m4 gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user qemu-system-arm curl xz-utils python3
+      # its last part boots the VM and plays the file attached below
+      - run: make test
+      - name: Attach it to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/flappy-fb dist/flappy-fb-linux-arm64
+          cd dist
+          sha256sum flappy-fb-linux-arm64 flappy-fb-bundle.asm > SHA256SUMS.txt
+          gh release view "$GITHUB_REF_NAME" ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "flappy-a64-fb $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" flappy-fb-linux-arm64 flappy-fb-bundle.asm SHA256SUMS.txt --clobber
