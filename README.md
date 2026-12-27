@@ -26,9 +26,12 @@ boots it in a QEMU window. The keys are the terminal version's: Space flaps, P p
 and powers the VM off. To pass the game arguments, boot it by hand:
 `bash vm/run.sh build/vm --seed 3`.
 
-The release carries the static binary, `flappy-fb-linux-arm64`. On an aarch64 Linux machine
-with a framebuffer it runs from a text console (not from inside a desktop session), where it
-switches the console to graphics until it quits.
+The latest release has the built game,
+[flappy-fb-linux-arm64](https://github.com/Abdalla-Eldoumani/flappy-a64-fb/releases/latest/download/flappy-fb-linux-arm64),
+for an aarch64 Linux machine with a framebuffer of 32 bits a pixel. Run `chmod +x` on it, then
+start it from a text console (not from inside a desktop session), where it switches the console
+to graphics until it quits. A Raspberry Pi's framebuffer normally has 16 bits a pixel, and there
+the game says so and stops.
 
 ## How it works
 
